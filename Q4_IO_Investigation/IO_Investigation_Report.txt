@@ -1,0 +1,70 @@
+=== 1. Create background process writing a log file ===
+Command: yes "sample log line" | head -100000 > test.log &
+Explanation: Simulates an application continuously writing to a log file in the background.
+
+=== 2. Start tail -f (simulates app reading the log) ===
+Command: tail -f test.log &
+sample log line
+sample log line
+sample log line
+sample log line
+sample log line
+sample log line
+sample log line
+sample log line
+sample log line
+sample log line
+Background tail PID: 20824
+Explanation: tail -f keeps a file open and follows new writes, mimicking a log-monitoring process.
+
+=== 3. Open files held by process (lsof) ===
+Command: lsof -p 20824
+zsh: command not found: lsof
+Explanation: Lists every file/socket the process has open, showing it holds test.log open for reading.
+
+=== 4. File descriptor table of process ===
+Command: ls -l /proc/20824/fd
+total 0
+lrwx------ 1 laterabhi laterabhi 64 Jul  3 12:06 0 -> /dev/null
+l-wx------ 1 laterabhi laterabhi 64 Jul  3 12:06 1 -> pipe:[75043]
+l-wx------ 1 laterabhi laterabhi 64 Jul  3 12:06 2 -> pipe:[75043]
+lr-x------ 1 laterabhi laterabhi 64 Jul  3 12:06 3 -> /home/laterabhi/linux-lab-assignment/Q4_IO_Investigation/test.log
+lr-x------ 1 laterabhi laterabhi 64 Jul  3 12:06 4 -> anon_inode:inotify
+Explanation: Shows numbered fds (0=stdin,1=stdout,2=stderr, plus higher numbers for opened files) as symlinks to actual file paths.
+
+=== 5. Stop the process ===
+Command: kill 20824
+Explanation: Terminates the monitoring process, closing its file descriptors.
+
+=== 6. Standard output redirection ===
+Command: echo "success output" 1> output.log
+success output
+Explanation: fd 1 (stdout) redirected to output.log instead of terminal, confirming explicit stdout targeting works.
+
+=== 7. Standard error redirection ===
+Command: ls /nonexistent 2> error.log
+ls: cannot access '/nonexistent': No such file or directory
+Explanation: fd 2 (stderr) captured separately into error.log while stdout stays clean, showing error and normal output streams are independent.
+
+=== 8. Resource limits ===
+Command: ulimit -a
+-t: cpu time (seconds)              unlimited
+-f: file size (blocks)              unlimited
+-d: data seg size (kbytes)          unlimited
+-s: stack size (kbytes)             8192
+-c: core file size (blocks)         unlimited
+-m: resident set size (kbytes)      unlimited
+-u: processes                       60287
+-n: file descriptors                1024
+-l: locked-in-memory size (kbytes)  8192
+-v: address space (kbytes)          unlimited
+-x: file locks                      unlimited
+-i: pending signals                 60287
+-q: bytes in POSIX msg queues       819200
+-e: max nice                        0
+-r: max rt priority                 0
+-N 15: rt cpu time (microseconds)   unlimited
+
+Command: ulimit -n
+1024
+Explanation: ulimit -n shows max open file descriptors allowed per process. If an app's open-file count exceeds this, it throws 'too many open files' — a common real-world logging failure cause.

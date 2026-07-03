@@ -1,0 +1,58 @@
+1. Directory Structure Created
+   Command: mkdir -p ProjectAlpha/{docs,src,config}
+   Output:
+   ProjectAlpha:
+   config  docs  src
+   Explanation: Created nested project directory in one command using brace expansion. Sets up base workspace skeleton before applying security.
+
+2. Permissions Before Modification
+   Command: ls -la ProjectAlpha
+   Output:
+   drwxr-xr-x 5 laterabhi laterabhi 4096 Jul  3 11:22 .
+   drwxr-xr-x 3 laterabhi laterabhi 4096 Jul  3 11:22 ..
+   drwxr-xr-x 2 laterabhi laterabhi 4096 Jul  3 11:22 config
+   drwxr-xr-x 2 laterabhi laterabhi 4096 Jul  3 11:22 docs
+   drwxr-xr-x 2 laterabhi laterabhi 4096 Jul  3 11:22 src
+   Explanation: Directories created with default permissions (755 = drwxr-xr-x), meaning group and others could read and enter every folder. Not secure enough for project data yet.
+
+3. Umask Value
+   Command: umask
+   Output: 022
+   Explanation: Umask 022 subtracts write for group and write for others from full 777, giving 755 for new dirs and 644 for new files. Explains why step 2 showed those default permissions.
+
+4. Permissions Applied
+   Command: chmod 750 ProjectAlpha
+             chmod 700 ProjectAlpha/config
+   Explanation: 750 lets only owner (rwx) and group (r-x) access ProjectAlpha, blocks all others completely. 700 on config locks it to owner only, since config often holds sensitive settings/credentials.
+
+5. Permissions After Modification
+   Command: ls -la ProjectAlpha
+   Output:
+   drwxr-x--- 5 laterabhi laterabhi 4096 Jul  3 11:22 .
+   drwxr-xr-x 3 laterabhi laterabhi 4096 Jul  3 11:35 ..
+   drwx------ 2 laterabhi laterabhi 4096 Jul  3 11:22 config
+   drwxr-xr-x 2 laterabhi laterabhi 4096 Jul  3 11:22 docs
+   drwxr-xr-x 2 laterabhi laterabhi 4096 Jul  3 11:22 src
+   Explanation: ProjectAlpha now drwxr-x--- (750) and config now drwx------ (700), confirming the chmod took effect. docs and src still 755 since chmod wasn't applied there, on purpose (only top-level and config needed extra restriction).
+
+6. stat ProjectAlpha (detailed metadata)
+   Output:
+     File: ProjectAlpha
+     Size: 4096  Blocks: 8  IO Block: 4096  directory
+     Device: 259,4  Inode: 2919010  Links: 5
+     Access: (0750/drwxr-x---)  Uid: (1000/laterabhi)  Gid: (1000/laterabhi)
+     Access: 2026-07-03 11:35:38.722691773 +0530
+     Modify: 2026-07-03 11:22:11.662119031 +0530
+     Change: 2026-07-03 11:35:38.679690802 +0530
+      Birth: 2026-07-03 11:22:11.662119031 +0530
+   Explanation: Change time (ctime) updated to 11:35 matching when chmod ran, while Modify time stayed at 11:22 (directory content itself wasn't touched, only its permission metadata changed). Confirms chmod alters ctime, not mtime.
+
+7. Ownership Details
+   Command: whoami
+   Output: laterabhi
+   Command: ls -ld ProjectAlpha
+   Output: drwxr-x--- 5 laterabhi laterabhi 4096 Jul  3 11:22 ProjectAlpha
+   Explanation: Directory owned by user laterabhi and group laterabhi. Since current user is owner, chmod could be applied directly without needing sudo or chown.
+
+8. How Permissions Protect Project Data
+   Restricting ProjectAlpha to owner+group (750) prevents unrelated system users from reading project files. Locking config to owner-only (700) protects credentials/settings even from teammates in the same group who can still access docs/src. Combined with default umask 022, this ensures no new file inside is accidentally left world-readable.

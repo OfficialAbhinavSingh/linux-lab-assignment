@@ -1,0 +1,63 @@
+=== 1. Create original file ===
+Command: echo "This is the original file for link analysis" > original.txt
+This is the original file for link analysis
+Explanation: Created a plain text file to serve as the base for link testing.
+
+=== 2. Create hard link ===
+Command: ln original.txt hardlink.txt
+Explanation: Hard link creates a new filename pointing to the SAME inode/data as original.txt.
+
+=== 3. Create symbolic link ===
+Command: ln -s original.txt symlink.txt
+Explanation: Symlink creates a separate small file storing the path string 'original.txt', not the data itself.
+
+=== 4. Inode numbers ===
+Command: ls -li original.txt hardlink.txt symlink.txt
+2919008 -rw-r--r-- 2 laterabhi laterabhi 44 Jul  3 12:00 hardlink.txt
+2919008 -rw-r--r-- 2 laterabhi laterabhi 44 Jul  3 12:00 original.txt
+2919022 lrwxrwxrwx 1 laterabhi laterabhi 12 Jul  3 12:00 symlink.txt -> original.txt
+Explanation: original.txt and hardlink.txt share the same inode number (true duplicate reference). symlink.txt has a different inode since it's a separate pointer file.
+
+=== 5. Metadata (stat) ===
+  File: original.txt
+  Size: 44        	Blocks: 8          IO Block: 4096   regular file
+Device: 259,4	Inode: 2919008     Links: 2
+Access: (0644/-rw-r--r--)  Uid: ( 1000/laterabhi)   Gid: ( 1000/laterabhi)
+Access: 2026-07-03 12:00:03.666902592 +0530
+Modify: 2026-07-03 12:00:03.663902644 +0530
+Change: 2026-07-03 12:00:03.669902540 +0530
+ Birth: 2026-07-03 12:00:03.663902644 +0530
+  File: hardlink.txt
+  Size: 44        	Blocks: 8          IO Block: 4096   regular file
+Device: 259,4	Inode: 2919008     Links: 2
+Access: (0644/-rw-r--r--)  Uid: ( 1000/laterabhi)   Gid: ( 1000/laterabhi)
+Access: 2026-07-03 12:00:03.666902592 +0530
+Modify: 2026-07-03 12:00:03.663902644 +0530
+Change: 2026-07-03 12:00:03.669902540 +0530
+ Birth: 2026-07-03 12:00:03.663902644 +0530
+  File: symlink.txt -> original.txt
+  Size: 12        	Blocks: 0          IO Block: 4096   symbolic link
+Device: 259,4	Inode: 2919022     Links: 1
+Access: (0777/lrwxrwxrwx)  Uid: ( 1000/laterabhi)   Gid: ( 1000/laterabhi)
+Access: 2026-07-03 12:00:03.676902419 +0530
+Modify: 2026-07-03 12:00:03.672902488 +0530
+Change: 2026-07-03 12:00:03.672902488 +0530
+ Birth: 2026-07-03 12:00:03.672902488 +0530
+Explanation: stat on original.txt/hardlink.txt shows Links: 2 (link count), confirming two names reference one inode. symlink.txt shows its own inode, size = length of the path string it stores.
+
+=== 6. Delete original file ===
+Command: rm original.txt
+Explanation: Removes the name original.txt. Since link count was 2, the inode/data still exists (link count drops to 1).
+
+=== 7. Read hard link after deletion ===
+This is the original file for link analysis
+Explanation: hardlink.txt still readable — data lives at the inode level, unaffected by deleting one of its names.
+
+=== 8. Read symlink after deletion ===
+cat: symlink.txt: No such file or directory
+Explanation: Fails with 'No such file or directory' — symlink pointed to the now-deleted path original.txt, so it's a dangling/broken link.
+
+=== 9. Inode check after deletion ===
+2919008 -rw-r--r-- 1 laterabhi laterabhi 44 Jul  3 12:00 hardlink.txt
+2919022 lrwxrwxrwx 1 laterabhi laterabhi 12 Jul  3 12:00 symlink.txt -> original.txt
+Explanation: hardlink.txt keeps same inode, link count now 1. symlink.txt inode unchanged but target gone, confirming symlinks break on original deletion while hard links survive.

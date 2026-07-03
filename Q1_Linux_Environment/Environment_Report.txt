@@ -1,0 +1,45 @@
+=== whoami ===
+laterabhi
+
+- shows login username. Confirms which account session running under.shows login username. Confirms which account session running under.
+
+=== id ===
+uid=1000(laterabhi) gid=1000(laterabhi) groups=1000(laterabhi),963(docker),998(wheel)
+
+- shows UID, GID, group memberships. Tells what permissions/groups account has.
+
+=== groups ===
+laterabhi docker wheel
+
+-  lists all groups user belongs to. Useful check before accessing group-restricted resources.
+
+=== shell ===
+/usr/bin/zsh
+
+-  shows current shell (bash/zsh). Confirms shell environment for scripting.
+
+=== pwd ===
+/home/laterabhi/linux-lab-assignment/Q1_Linux_Environment
+
+- prints current directory path. Confirms working location before running further commands.
+
+=== ls -la ===
+total 12
+drwxr-xr-x 2 laterabhi laterabhi 4096 Jul  3 11:10 .
+drwxr-xr-x 8 laterabhi laterabhi 4096 Jul  3 11:08 ..
+-rw-r--r-- 1 laterabhi laterabhi  272 Jul  3 11:10 Environment_Report.txt
+
+- lists all files/dirs incl hidden, with permissions. Shows workspace contents and access rights.
+
+=== ping ===
+PING google.com (2404:6800:4002:81a::200e) 56 data bytes
+64 bytes from tzdelb-bk-in-x0e.1e100.net (2404:6800:4002:81a::200e): icmp_seq=1 ttl=116 time=39.2 ms
+64 bytes from tzdelb-bk-in-x0e.1e100.net (2404:6800:4002:81a::200e): icmp_seq=2 ttl=116 time=39.5 ms
+64 bytes from tzdelb-bk-in-x0e.1e100.net (2404:6800:4002:81a::200e): icmp_seq=3 ttl=116 time=38.6 ms
+64 bytes from tzdelb-bk-in-x0e.1e100.net (2404:6800:4002:81a::200e): icmp_seq=4 ttl=116 time=37.1 ms
+
+--- google.com ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3003ms
+rtt min/avg/max/mdev = 37.114/38.588/39.521/0.917 ms
+
+- sends 4 ICMP packets, confirms network reachability. Verifies internet connectivity works.
